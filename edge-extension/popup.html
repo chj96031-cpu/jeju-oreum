@@ -2,22 +2,31 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>설문지.md → 구글폼</title>
+<title>엑셀 → 구글폼</title>
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header>
-    <h1>🍊 설문지.md → 구글폼</h1>
-    <p class="sub">열려 있는 구글폼 편집 화면에 문항을 자동으로 입력해요.</p>
+    <h1>🍊 엑셀 → 구글폼 <span id="version" class="ver"></span></h1>
+    <p class="sub">엑셀 양식에 쓴 설문을 열려 있는 구글폼 편집 화면에 자동으로 입력해요.</p>
   </header>
 
   <section id="tabStatus" class="status warn">구글폼 편집 화면을 확인하는 중…</section>
 
+  <p class="step"><b>1.</b> 엑셀 양식 받기</p>
+  <div class="row">
+    <button id="dlBlank" type="button" class="ghost">빈 양식</button>
+    <button id="dlExample" type="button" class="ghost">작성 예시 포함</button>
+  </div>
+
+  <p class="step"><b>2.</b> 작성한 파일 올리기</p>
   <label id="drop" class="drop" for="file">
-    <input id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
-    <span class="drop-title">설문지.md 파일 선택</span>
-    <span class="drop-hint">또는 여기로 끌어다 놓기</span>
+    <input id="file" type="file" accept=".xlsx,.md,.markdown,.txt">
+    <span class="drop-title">엑셀(.xlsx) 파일 선택</span>
+    <span class="drop-hint">또는 여기로 끌어다 놓기 · .md 파일도 돼요</span>
   </label>
+
+  <p class="step"><b>3.</b> 구글폼 편집 화면에서 실행</p>
 
   <section id="preview" class="preview" hidden>
     <div class="preview-head">
@@ -37,6 +46,8 @@
     입력하는 동안에는 폼 화면을 건드리지 마세요.
   </p>
 
+  <script src="template-data.js"></script>
+  <script src="xlsx.js"></script>
   <script src="parse.js"></script>
   <script src="popup.js"></script>
 </body>

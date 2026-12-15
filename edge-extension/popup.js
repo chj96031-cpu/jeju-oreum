@@ -40,23 +40,53 @@
     refreshButton();
   });
 
+  // ---------- 버전 표시 · 양식 내려받기 ----------
+  $('version').textContent = 'v' + chrome.runtime.getManifest().version;
+
+  function download(name, bytes) {
+    var url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  $('dlBlank').addEventListener('click', function () {
+    download('설문지_양식.xlsx', SurveyXlsx.buildTemplate(null));
+    setMessage('빈 양식을 내려받았어요. 다운로드 폴더를 확인해 주세요.', 'ok');
+  });
+  $('dlExample').addEventListener('click', function () {
+    download('설문지_양식_예시.xlsx', SurveyXlsx.buildTemplate(SURVEY_TEMPLATE.example));
+    setMessage('예시가 들어 있는 양식을 내려받았어요.', 'ok');
+  });
+
   // ---------- 파일 읽기 ----------
+  function handleParsed(parsed, fileName) {
+    spec = parsed;
+    renderPreview(fileName);
+    refreshButton();
+  }
+
   function handleFile(file) {
     if (!file) return;
     setMessage('');
+    spec = null;
+    refreshButton();
+    var isExcel = /\.xlsx$/i.test(file.name);
     var reader = new FileReader();
-    reader.onload = function () {
+    reader.onload = async function () {
       try {
-        spec = parseSurveyMarkdown(String(reader.result));
+        handleParsed(isExcel ? await SurveyXlsx.parse(reader.result) : parseSurveyMarkdown(String(reader.result)), file.name);
       } catch (e) {
-        spec = null;
-        setMessage('파일을 읽지 못했어요: ' + e.message, 'err');
+        $('preview').hidden = true;
+        setMessage(e.message, 'err');
       }
-      renderPreview(file.name);
-      refreshButton();
     };
     reader.onerror = function () { setMessage('파일을 열 수 없어요.', 'err'); };
-    reader.readAsText(file, 'utf-8');
+    if (isExcel) reader.readAsArrayBuffer(file);
+    else reader.readAsText(file, 'utf-8');
   }
 
   function renderPreview(fileName) {
