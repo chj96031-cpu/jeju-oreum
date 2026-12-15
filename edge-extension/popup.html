@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설문지.md → 구글폼</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>🍊 설문지.md → 구글폼</h1>
+    <p class="sub">열려 있는 구글폼 편집 화면에 문항을 자동으로 입력해요.</p>
+  </header>
+
+  <section id="tabStatus" class="status warn">구글폼 편집 화면을 확인하는 중…</section>
+
+  <label id="drop" class="drop" for="file">
+    <input id="file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+    <span class="drop-title">설문지.md 파일 선택</span>
+    <span class="drop-hint">또는 여기로 끌어다 놓기</span>
+  </label>
+
+  <section id="preview" class="preview" hidden>
+    <div class="preview-head">
+      <strong id="pvTitle"></strong>
+      <span id="pvCount" class="badge"></span>
+    </div>
+    <ol id="pvList"></ol>
+  </section>
+
+  <button id="run" type="button" disabled>열린 폼에 입력하기</button>
+
+  <div id="bar" class="bar" hidden><i id="barFill"></i></div>
+  <p id="message" class="message" role="status"></p>
+
+  <p class="note">
+    빈 폼(또는 문항이 하나뿐인 새 폼)에서 쓰는 것이 가장 좋아요. 이미 문항이 있으면 그 뒤에 이어서 추가돼요.
+    입력하는 동안에는 폼 화면을 건드리지 마세요.
+  </p>
+
+  <script src="parse.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
