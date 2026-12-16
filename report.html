@@ -22,6 +22,13 @@
   h2.sec { margin: 36px 0 12px; font-size: 20px; color: var(--sea-dark); }
   .summary { background: #fff; border-left: 6px solid var(--tangerine); border-radius: 10px; padding: 14px 20px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .summary ul { margin: 6px 0 0; padding-left: 20px; }
+  .insights { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .insights li { background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--sea); border-radius: 12px; padding: 14px 18px; }
+  .insights h3 { margin: 0 0 6px; font-size: 17px; color: var(--sea-dark); }
+  .insights p { margin: 3px 0; font-size: 15px; }
+  .insights b { display: inline-block; min-width: 4.2em; margin-right: 6px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; line-height: 1.7; }
+  .insights .why b { background: #e3f2f1; color: var(--sea-dark); }
+  .insights .do b { background: #fde7d2; color: #a35508; }
   .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; margin: 16px 0; }
   .card h3 { margin: 0 0 2px; font-size: 18px; }
   .meta { color: var(--soft); font-size: 13px; margin-bottom: 12px; }
@@ -69,6 +76,35 @@
       <li><b>얼마까지 낼까:</b> 절반이 1~2만원, 26%가 3만원 이상을 선택해 76%가 1만원 이상 지불할 의향이 있습니다.</li>
     </ul>
   </div>
+
+  <h2 class="sec">핵심 인사이트 5가지</h2>
+  <ol class="insights">
+    <li>
+      <h3>① 2인 여행, 20·30대가 핵심 이용자다</h3>
+      <p class="why"><b>근거</b> 둘이 여행 30명(60%), 20·30대 35명(70%), 재방문(2번째 이상) 33명(66%)</p>
+      <p class="do"><b>앱 반영</b> 코스·예약·결제의 기본 단위를 "2인"으로 두고, 이미 유명 관광지를 가 본 재방문자를 위한 로컬·숨은 장소 큐레이션을 메인에 둔다.</p>
+    </li>
+    <li>
+      <h3>② 동행끼리 취향이 달라 고민한다</h3>
+      <p class="why"><b>근거</b> 동행과 가고 싶은 곳이 달라 고민한 사람 33명(66%), 가족 동반은 8명 중 3명(38%)이 "자주" 고민</p>
+      <p class="do"><b>앱 반영</b> 동행자가 각자 취향을 입력하면 겹치는 코스를 찾아 주는 "함께 정하기" 기능을 만들고, 가족 동반용 프리셋을 따로 둔다.</p>
+    </li>
+    <li>
+      <h3>③ 정보 부족보다 "믿을 수 있는 정보"가 문제다</h3>
+      <p class="why"><b>근거</b> 신뢰 가는 정보 없음 16명(응답자 31명의 52%), 취향이 다름 15명, 정보가 없음 14명 (복수 선택)</p>
+      <p class="do"><b>앱 반영</b> 광고성 후기 대신 운영자가 직접 소개하고 실제 방문자가 인증한 정보에 "검증" 표시를 붙여 보여 준다.</p>
+    </li>
+    <li>
+      <h3>④ 취향에 맞는 공방 체험이 가장 강한 콘텐츠다</h3>
+      <p class="why"><b>근거</b> 공방 체험 24명(48%) &gt; 먹거리 12명(24%) &gt; 코스 추천 11명(22%), 다음 여행 약속은 3명(6%)</p>
+      <p class="do"><b>앱 반영</b> 첫 화면에 취향 기반 공방 체험 추천과 예약을 두고, 먹거리·코스는 체험 뒤에 이어지는 추천으로 연결한다. 다음 여행 약속은 독립 메뉴 없이 예약 완료 화면의 부가 기능으로 둔다.</p>
+    </li>
+    <li>
+      <h3>⑤ 체험 가격은 1~2만원이 가장 안전하다</h3>
+      <p class="why"><b>근거</b> 1~2만원 25명(50%), 3만원 이상 13명(26%), 1만원 미만 12명(24%), 1만원 이상 지불 의향 38명(76%). 공방 선호자 24명도 50%·25%·25%로 같은 분포</p>
+      <p class="do"><b>앱 반영</b> 1~2만원대 대표 체험을 기본 상품으로 두고 3만원 이상 프리미엄 상품을 함께 노출한다. 2~3만원 구간은 선택지에 없어 후속 설문으로 확인한다.</p>
+    </li>
+  </ol>
 
   <h2 class="sec">문항별 결과</h2>
   <div id="cards"></div>
