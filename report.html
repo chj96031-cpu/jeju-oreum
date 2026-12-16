@@ -59,6 +59,25 @@
   .fill.inside + .val { color: #fff; }
   svg text { font-family: inherit; }
   footer { margin: 30px 0 50px; color: var(--soft); font-size: 13px; }
+  #savePdf { margin-top: 16px; padding: 10px 20px; border: 0; border-radius: 999px; background: var(--tangerine); color: #fff; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; box-shadow: 0 3px 0 #c96a0f; }
+  #savePdf:hover { background: #e07d1a; }
+
+  /* 인쇄(PDF 저장): A4, 그래프·카드가 페이지 중간에서 잘리지 않게 */
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 13px; }
+    .no-print { display: none !important; }
+    header { padding: 18px 16px 24px; border-radius: 10px; }
+    .kpis { margin-top: 10px; }
+    .card, .seg, .insights li, .summary, .kpi, .segbar, .analysis, .chart, .hrow, svg {
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    h2.sec, .card h3, .seg h3, .insights h3, .meta { break-after: avoid; page-break-after: avoid; }
+    .card, .seg, .insights li, .kpi { box-shadow: none; }
+    .segs { grid-template-columns: 1fr 1fr; }
+    h2.sec { margin-top: 20px; }
+  }
   @media (max-width: 560px) { .hrow { grid-template-columns: 1fr; gap: 2px; } }
 </style>
 </head>
@@ -67,6 +86,7 @@
   <div class="wrap">
     <h1>🍊 제주 구옥 문화 팝업 설문 리포트</h1>
     <p>팝업 기획을 위한 여행자 설문 · 응답 50건 · 원본 <code>docs/설문결과.xlsx</code></p>
+    <button type="button" id="savePdf" class="no-print" onclick="window.print()">📄 PDF로 저장</button>
   </div>
 </header>
 
