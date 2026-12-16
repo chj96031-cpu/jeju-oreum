@@ -29,6 +29,16 @@
   .insights b { display: inline-block; min-width: 4.2em; margin-right: 6px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; line-height: 1.7; }
   .insights .why b { background: #e3f2f1; color: var(--sea-dark); }
   .insights .do b { background: #fde7d2; color: #a35508; }
+  .segbar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; margin: 8px 0 14px; color: #fff; font-weight: 700; font-size: 14px; }
+  .segbar div { display: flex; align-items: center; justify-content: center; }
+  .segs { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+  .seg { background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 14px; padding: 14px 18px; }
+  .seg h3 { margin: 0 0 8px; font-size: 17px; }
+  .seg .ratio { display: inline-block; margin-left: 6px; padding: 1px 10px; border-radius: 999px; background: var(--c); color: #fff; font-size: 13px; vertical-align: middle; }
+  .seg dl { margin: 0; font-size: 14.5px; }
+  .seg dt { margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--sea-dark); }
+  .seg dd { margin: 0; }
+  @media (max-width: 460px) { .segs { grid-template-columns: 1fr; } }
   .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; margin: 16px 0; }
   .card h3 { margin: 0 0 2px; font-size: 18px; }
   .meta { color: var(--soft); font-size: 13px; margin-bottom: 12px; }
@@ -105,6 +115,54 @@
       <p class="do"><b>앱 반영</b> 1~2만원대 대표 체험을 기본 상품으로 두고 3만원 이상 프리미엄 상품을 함께 노출한다. 2~3만원 구간은 선택지에 없어 후속 설문으로 확인한다.</p>
     </li>
   </ol>
+
+  <h2 class="sec">응답자 대표 그룹 4가지</h2>
+  <p class="meta">분류 기준: 동행(Q1)과 연령(Q3)으로 50명을 겹치지 않게 나눴습니다. 이 설문에는 이동 수단 문항이 없어, 주요 특징은 동행·연령·여행 횟수로 정리했습니다. "가장 큰 불편"은 Q5(여행지 고를 때 어려운 점, 선택 문항이라 응답자 수 기준), "가장 원하는 기능"은 Q6 기준입니다.</p>
+  <div class="segbar" role="img" aria-label="그룹 비율: 젊은 커플 42%, 중장년 부부 18%, 가족 16%, 혼자·친구 24%">
+    <div style="width:42%;background:#0f7c8a">42%</div>
+    <div style="width:18%;background:#f28c28">18%</div>
+    <div style="width:16%;background:#f6c945;color:#2b2f33">16%</div>
+    <div style="width:24%;background:#3b4248">24%</div>
+  </div>
+  <div class="segs">
+    <section class="seg" style="--c:#0f7c8a">
+      <h3>A. 젊은 커플 탐험가 <span class="ratio">21명 · 42%</span></h3>
+      <dl>
+        <dt>주요 특징</dt><dd>동행: 둘이 21명(100%) · 연령: 30대 14명, 20대 7명 · 여행 횟수: 4번 이상 9명, 2~3번째 7명, 처음 5명 (재방문 76%)</dd>
+        <dt>가장 큰 불편</dt><dd>신뢰 가는 정보가 없음 7명 (응답 11명 중 64%)</dd>
+        <dt>가장 원하는 기능</dt><dd>취향에 따른 공방 체험 11명 (52%)</dd>
+        <dt>지불 의향</dt><dd>1~2만원 13명 (62%)</dd>
+      </dl>
+    </section>
+    <section class="seg" style="--c:#f28c28">
+      <h3>B. 취향 뚜렷한 중장년 부부 <span class="ratio">9명 · 18%</span></h3>
+      <dl>
+        <dt>주요 특징</dt><dd>동행: 둘이 9명(100%) · 연령: 40대 5명, 50대 이상 4명 · 여행 횟수: 처음·2~3번째·4번 이상이 각 3명</dd>
+        <dt>가장 큰 불편</dt><dd>취향이 다름 5명 (응답 7명 중 71%)</dd>
+        <dt>가장 원하는 기능</dt><dd>취향에 따른 공방 체험 6명 (67%)</dd>
+        <dt>지불 의향</dt><dd>1만원 미만·1~2만원·3만원 이상이 각 3명으로 고르게 나뉨</dd>
+      </dl>
+    </section>
+    <section class="seg" style="--c:#d9a400">
+      <h3>C. 코스를 맡기고 싶은 가족 <span class="ratio">8명 · 16%</span></h3>
+      <dl>
+        <dt>주요 특징</dt><dd>동행: 가족(아이·부모님 동반) 8명(100%) · 연령: 30대 3명, 40대 3명, 20대 2명 · 여행 횟수: 처음 4명(50%)</dd>
+        <dt>가장 큰 불편</dt><dd>취향이 다름 3명 (응답 3명 전원, 5명은 무응답). 동행과 취향이 달라 "자주" 고민한 사람도 3명(38%)</dd>
+        <dt>가장 원하는 기능</dt><dd>여행에 맞는 코스 추천 4명 (50%) — 코스 추천이 1위인 유일한 그룹</dd>
+        <dt>지불 의향</dt><dd>1~2만원 4명 (50%)</dd>
+      </dl>
+    </section>
+    <section class="seg" style="--c:#3b4248">
+      <h3>D. 자유로운 혼자·친구 여행자 <span class="ratio">12명 · 24%</span></h3>
+      <dl>
+        <dt>주요 특징</dt><dd>동행: 혼자 6명, 친구 3명 이상 6명 · 연령: 20대 6명(50%), 30대 3명, 40대 2명, 50대 이상 1명 · 여행 횟수: 처음 5명, 4번 이상 4명, 2~3번째 3명</dd>
+        <dt>가장 큰 불편</dt><dd>신뢰 가는 정보가 없음 6명, 정보가 없음 5명 (응답 10명 기준 60%·50%) — 정보 문제를 가장 많이 느끼는 그룹</dd>
+        <dt>가장 원하는 기능</dt><dd>취향에 따른 공방 체험 5명 (42%), 먹거리 시식과 구매 3명</dd>
+        <dt>지불 의향</dt><dd>3만원 이상 5명(42%)으로 비싼 체험도 받아들이는 비율이 가장 높음</dd>
+      </dl>
+    </section>
+  </div>
+  <p class="meta">※ B·C 그룹은 8~9명이라 비율이 크게 흔들릴 수 있습니다. 경향 파악용으로 보세요.</p>
 
   <h2 class="sec">문항별 결과</h2>
   <div id="cards"></div>
