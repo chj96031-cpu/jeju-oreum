@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 여행 도우미 앱 메뉴 구조도</title>
+<style>
+  :root { --teal:#0f7c8a; --orange:#f28c28; --ink:#2b2f33; --mute:#6b737a; --line:#b9c3c9; --bg:#f4f7f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.55; }
+  .wrap { max-width:1100px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .sub { color:var(--mute); margin:0 0 20px; font-size:14px; }
+
+  .legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; margin-bottom:18px; align-items:center; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .sw { width:30px; height:16px; border-radius:4px; background:#fff; border:2px solid var(--teal); }
+  .sw.dash { border:2px dashed var(--orange); }
+  .sw.plain { border:1px solid var(--line); background:#eef1f3; }
+
+  .journey { background:#fff; border:1px solid #dde4e8; border-radius:10px; padding:12px 16px; margin-bottom:26px; font-size:14px; }
+  .journey b { color:var(--teal); }
+  .journey .steps { display:flex; flex-wrap:wrap; gap:6px 4px; align-items:center; margin-top:6px; }
+  .step { background:var(--teal); color:#fff; border-radius:999px; padding:3px 12px; font-size:13px; }
+  .arrow { color:var(--mute); }
+
+  .root { width:260px; margin:0 auto; text-align:center; background:var(--ink); color:#fff; border-radius:12px; padding:10px 14px; font-weight:700; }
+  .root small { display:block; font-weight:400; font-size:12px; opacity:.8; }
+  .trunk { width:2px; height:22px; background:var(--line); margin:0 auto; }
+
+  .cols { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; position:relative; padding-top:22px; }
+  .cols::before { content:""; position:absolute; top:0; left:12.5%; right:12.5%; height:2px; background:var(--line); }
+  .col { position:relative; }
+  .col::before { content:""; position:absolute; top:-22px; left:50%; width:2px; height:22px; background:var(--line); }
+
+  .tab { background:#fff; border:2px solid var(--teal); border-radius:12px; padding:10px 12px; text-align:center; font-weight:700; }
+  .tab small { display:block; font-weight:400; font-size:12px; color:var(--mute); }
+  .tab.base { border-color:var(--line); }
+  .kids { margin:0; padding:0; list-style:none; }
+  .kids li { position:relative; margin-top:12px; padding:9px 10px; border-radius:10px; background:#fff; border:2px solid var(--teal); font-size:13px; }
+  .kids li::before { content:""; position:absolute; top:-12px; left:50%; width:2px; height:12px; background:var(--line); }
+  .kids li b { display:block; font-size:14px; }
+  .kids li span { color:var(--mute); font-size:12px; }
+  .kids li.dash { border:2px dashed var(--orange); background:#fffaf3; }
+  .kids li.plain { border:1px solid var(--line); background:#eef1f3; }
+  .num { display:inline-block; min-width:20px; height:20px; line-height:20px; border-radius:50%; background:var(--teal); color:#fff; font-size:11px; text-align:center; margin-right:4px; }
+  .kids li .num { color:#fff; font-size:11px; }
+  .dash .num { background:var(--orange); }
+
+  .why { margin-top:30px; background:#fff; border-left:5px solid var(--teal); border-radius:8px; padding:14px 18px; font-size:14px; }
+  .why h2 { font-size:15px; margin:0 0 6px; }
+  .why p { margin:0 0 6px; }
+  .why p:last-child { margin:0; }
+  .note { margin-top:12px; font-size:12px; color:var(--mute); }
+
+  @media (max-width:820px) {
+    .cols { grid-template-columns:1fr; padding-top:0; }
+    .cols::before, .col::before { display:none; }
+    .col { background:#f9fbfb; padding-bottom:4px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>제주 여행 도우미 앱 메뉴 구조도</h1>
+  <p class="sub">하단 탭 4개로 이루어진 화면 지도입니다. 번호는 기능목록.md의 기능 번호입니다.</p>
+
+  <div class="legend">
+    <span><i class="sw"></i>꼭 필요 (4개)</span>
+    <span><i class="sw dash"></i>있으면 좋음 (점선)</span>
+    <span><i class="sw plain"></i>기본 화면(기능 번호 없음)</span>
+  </div>
+
+  <div class="journey">
+    <b>서연의 한 번 쓰는 흐름</b> — 핵심 페르소나(젊은 커플 탐험가)가 앱을 여는 순서
+    <div class="steps">
+      <span class="step">홈에서 로컬 장소 찾기 ⑤</span><span class="arrow">→</span>
+      <span class="step">검증 표시로 믿기 ①</span><span class="arrow">→</span>
+      <span class="step">공방 체험 고르기 ②</span><span class="arrow">→</span>
+      <span class="step">둘이 한 번에 예약 ⑥</span>
+    </div>
+  </div>
+
+  <div class="root">제주 여행 도우미<small>하단 탭 메뉴</small></div>
+  <div class="trunk"></div>
+
+  <div class="cols" style="padding-top:22px">
+    <div class="col">
+      <div class="tab">홈<small>장소 찾기</small></div>
+      <ul class="kids">
+        <li><b><span class="num">5</span>로컬·숨은 장소</b><span>재방문자가 이미 가 본 관광지를 뺀 첫 화면 추천</span></li>
+        <li><b><span class="num">1</span>검증 배지 장소 상세</b><span>운영자 소개 + 방문자 인증을 광고 후기와 구분해 표시</span></li>
+        <li class="dash"><b><span class="num">3</span>함께 정하기</b><span>동행이 각자 취향을 입력해 겹치는 코스 찾기</span></li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <div class="tab">체험<small>공방 체험 고르기</small></div>
+      <ul class="kids">
+        <li><b><span class="num">2</span>취향별 공방 체험 추천</b><span>취향 몇 가지를 고르면 맞는 체험 목록 제공</span></li>
+        <li><b><span class="num">2</span>체험 상세</b><span>검증 배지(①), 소요시간, 가격, 예약 버튼</span></li>
+        <li class="dash"><b><span class="num">7</span>가격대 필터·프리미엄</b><span>1~2만원 기본, 3만원 이상 함께 노출</span></li>
+        <li class="dash"><b><span class="num">4</span>가족 맞춤 하루 코스</b><span>아이·어르신 조건을 반영한 코스</span></li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <div class="tab">예약<small>한 번에 끝내기</small></div>
+      <ul class="kids">
+        <li><b><span class="num">6</span>2인 기본 예약·결제</b><span>인원 2명 기본값, 날짜·시간 선택 후 결제까지 한 흐름</span></li>
+        <li class="plain"><b>예약 완료</b><span>예약 번호, 위치 안내</span></li>
+        <li class="dash"><b><span class="num">8</span>체험 뒤 먹거리·코스</b><span>예약 완료 화면 아래 근처 추천 이어 보기</span></li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <div class="tab base">내 여행<small>기본 화면</small></div>
+      <ul class="kids">
+        <li class="plain"><b>내 예약</b><span>예정·지난 예약 목록</span></li>
+        <li class="plain"><b>저장한 장소</b><span>홈과 체험에서 담아 둔 곳</span></li>
+        <li class="plain"><b>설정</b><span>취향, 알림</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="why">
+    <h2>왜 이렇게 구성했나</h2>
+    <p>메뉴를 서연이 쓰는 순서(장소 찾기 → 믿기 → 체험 고르기 → 예약)대로 홈·체험·예약 세 탭에 늘어놓았습니다. 앱을 열면 바로 홈의 로컬 장소로 시작하고, 예약에서 끝납니다.</p>
+    <p>신뢰를 높이는 검증 배지(①)는 별도 메뉴가 아니라 홈과 체험 상세 어디서나 보이게 했습니다. 광고 후기에 속았던 서연이 어느 화면에서도 믿을 근거를 바로 볼 수 있도록 하기 위해서입니다. 점선 기능은 꼭 필요 화면 안에 붙여 서연의 흐름을 막지 않게 했습니다.</p>
+    <p>그림은 하단 탭이 그대로 보이는 "화면 지도"로 그렸습니다. 개발과 디자인이 같은 그림으로 메뉴를 이야기할 수 있고, 어떤 화면이 꼭 필요한지 점선 여부로 한눈에 드러납니다.</p>
+  </section>
+  <p class="note">'나중에'로 분류한 기능(9 혼자·친구용 합류 일정, 10 다음 여행 약속)은 이 그림에 넣지 않았습니다. 내 여행 탭의 화면(내 예약·저장한 장소·설정)은 기능 목록에 없는 기본 화면으로, 제가 추가했습니다.</p>
+</main>
+</body>
+</html>
