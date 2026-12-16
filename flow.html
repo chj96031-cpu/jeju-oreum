@@ -69,6 +69,8 @@
   .pick { margin-top:14px; background:#fff; border:2px solid var(--teal); border-radius:10px; padding:12px 16px; font-size:14px; }
   .note { margin-top:12px; font-size:12px; color:var(--mute); }
 
+  .panel.picked { border:3px solid var(--teal); }
+  .chosen { font-size:12px; background:var(--teal); color:#fff; border-radius:999px; padding:2px 10px; vertical-align:middle; }
   .rain { margin-top:34px; }
   .rain h2 { font-size:18px; margin:0 0 4px; }
   .flowbox { background:#fff; border:1px solid #dde4e8; border-radius:14px; padding:12px; overflow-x:auto; }
@@ -157,8 +159,8 @@
     </section>
 
     <!-- 안 B -->
-    <section class="panel">
-      <h2>안 B. 체험 먼저, 한 화면에서 시작</h2>
+    <section class="panel picked">
+      <h2>안 B. 체험 먼저, 한 화면에서 시작 <span class="chosen">✔ 선택됨</span></h2>
       <p class="tag">그림 모양: <b>마인드맵</b> (가운데 체험 피드 → 가지)</p>
 
       <svg id="map" class="map" viewBox="0 0 700 560" role="img" aria-label="체험 피드를 가운데 두고 가지가 뻗는 마인드맵"></svg>
@@ -207,7 +209,7 @@
       </tbody>
     </table>
     <div class="pick">
-      <b>추천:</b> 꼭 필요 4개로 첫 버전을 낸다면 <b>안 B</b>가 서연의 흐름과 앱의 중심 콘텐츠에 더 맞습니다. 점선 기능을 하나씩 붙이는 단계가 되면 <b>안 A</b>의 탭 구조로 옮기는 편이 안전합니다. 두 안 모두 서연의 순서와 번호가 같아서, B로 시작해 A로 확장해도 화면이 버려지지 않습니다.
+      <b>결정: 안 B로 확정.</b> 아래는 선택 전의 추천 이유입니다.<br><b>추천:</b> 꼭 필요 4개로 첫 버전을 낸다면 <b>안 B</b>가 서연의 흐름과 앱의 중심 콘텐츠에 더 맞습니다. 점선 기능을 하나씩 붙이는 단계가 되면 <b>안 A</b>의 탭 구조로 옮기는 편이 안전합니다. 두 안 모두 서연의 순서와 번호가 같아서, B로 시작해 A로 확장해도 화면이 버려지지 않습니다.
     </div>
     <p class="note">'나중에'로 분류한 기능(9 혼자·친구용 합류 일정, 10 다음 여행 약속)은 두 그림에 넣지 않았습니다. 내 예약·저장한 장소·설정은 기능 목록에 없는 기본 화면으로 제가 추가했습니다.</p>
   </section>
