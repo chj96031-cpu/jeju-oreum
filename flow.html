@@ -69,6 +69,11 @@
   .pick { margin-top:14px; background:#fff; border:2px solid var(--teal); border-radius:10px; padding:12px 16px; font-size:14px; }
   .note { margin-top:12px; font-size:12px; color:var(--mute); }
 
+  .rain { margin-top:34px; }
+  .rain h2 { font-size:18px; margin:0 0 4px; }
+  .flowbox { background:#fff; border:1px solid #dde4e8; border-radius:14px; padding:12px; overflow-x:auto; }
+  .flowbox svg { width:100%; min-width:560px; max-width:760px; height:auto; display:block; margin:0 auto; }
+  .flowbox text { font-family:inherit; }
   @media (max-width:1000px) {
     .compare { grid-template-columns:1fr; }
   }
@@ -206,6 +211,24 @@
     </div>
     <p class="note">'나중에'로 분류한 기능(9 혼자·친구용 합류 일정, 10 다음 여행 약속)은 두 그림에 넣지 않았습니다. 내 예약·저장한 장소·설정은 기능 목록에 없는 기본 화면으로 제가 추가했습니다.</p>
   </section>
+
+  <section class="rain">
+    <h2>이용 흐름도 — 여행 둘째 날 아침, 비가 오는 날</h2>
+    <p class="sub">서연이 숙소 침대에서 앱을 열어 오늘 일정을 정하기까지입니다. 안 B(체험 피드) 기준이며, 안 A라면 홈 → 체험 → 예약 탭 이동이 한 단계씩 더 붙습니다.</p>
+    <div class="legend">
+      <span><i class="sw" style="border-radius:4px"></i>화면</span>
+      <span><svg width="30" height="18" viewBox="0 0 30 18"><polygon points="15,1 29,9 15,17 1,9" fill="#fff" stroke="#0f7c8a" stroke-width="2"/></svg>선택 지점</span>
+      <span><svg width="30" height="18" viewBox="0 0 30 18"><polygon points="15,1 29,9 15,17 1,9" fill="#fdecec" stroke="#d92d2d" stroke-width="2.5"/></svg><b style="color:#d92d2d">헤맬 지점</b></span>
+      <span><svg width="34" height="10"><line x1="2" y1="5" x2="32" y2="5" stroke="#6b737a" stroke-width="2" stroke-dasharray="5 4"/></svg>되돌아감</span>
+    </div>
+    <div class="flowbox"><svg id="rainflow" viewBox="0 0 720 1030" role="img" aria-label="비 오는 날 아침 서연의 앱 이용 흐름도"></svg></div>
+    <div class="why">
+      <h3>읽는 법</h3>
+      <p>비 오는 날 공방 체험은 실내라 잘 맞지만, 꼭 필요 기능 4개에는 날씨나 실내 여부를 알려 주는 기능이 없습니다. 그래서 서연은 카드를 하나씩 열어 보며 스스로 판단해야 하고, 그 지점들이 빨간색입니다.</p>
+      <p>되돌아가는 점선이 많을수록 헤매는 길입니다. 네 번 모두 같은 곳(체험 피드)으로 돌아갑니다.</p>
+    </div>
+    <p class="note">빨간 지점 4개의 해결안은 제안이며 기능목록에 아직 없습니다. 날씨·실내 정보는 기능 후보에 없어 새 기능이 필요하고, 취향 조율(②)은 점선 기능 3번이 풉니다. 서연이 남자친구와 의견이 다르다는 장면은 페르소나 설정에서 가져온 가정입니다.</p>
+  </section>
 </main>
 
 <script>
@@ -268,6 +291,99 @@
     }
     svg.appendChild(el('text', { x: tx, y: n.y - 5, fill: INK, 'font-size': 14, 'font-weight': 700 }, n.t));
     svg.appendChild(el('text', { x: n.x - W / 2 + 12, y: n.y + 16, fill: MUTE, 'font-size': 11.5 }, n.d));
+  });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('rainflow');
+  var TEAL = '#0f7c8a', RED = '#d92d2d', REDBG = '#fdecec', INK = '#2b2f33', MUTE = '#6b737a', LINE = '#8a949b';
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function add(e) { svg.appendChild(e); return e; }
+  function lines(x, y, arr, o) {
+    arr.forEach(function (s, i) {
+      add(el('text', { x: x, y: y + i * 16, 'text-anchor': o.anchor || 'middle', fill: o.fill || INK, 'font-size': o.size || 13, 'font-weight': o.bold && i === 0 ? 700 : 400 }, s));
+    });
+  }
+  // 화살표 머리
+  var defs = add(el('defs', {}));
+  ['g', 'r'].forEach(function (k) {
+    var m = el('marker', { id: 'ar' + k, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+    m.appendChild(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: k === 'g' ? LINE : RED }));
+    defs.appendChild(m);
+  });
+
+  var X = 280, RW = 220, RH = 50, DW = 190, DH = 84;
+  // type: pill | screen | choice
+  var N = [
+    { id: 'start', type: 'pill',   y: 40,  t: ['둘째 날 아침, 비', '숙소 침대에서 앱 열기'] },
+    { id: 'feed',  type: 'screen', y: 125, t: ['체험 피드 (첫 화면)', '취향별 공방 체험 카드'] },
+    { id: 'd1',    type: 'choice', y: 235, t: ['비 오는 날', '갈 만한가?'], lane: 120, red: true,
+      note: ['헤맬 지점 ① 실내인지 알 수 없음', '비 오는 날 갈 만한 카드를 고르려면', '카드를 하나씩 열어 봐야 한다.', '※ 날씨·실내 정보가 꼭 필요 기능에 없음'] },
+    { id: 'det',   type: 'screen', y: 345, t: ['체험 상세', '소요시간 · 가격 · 위치'] },
+    { id: 'd2',    type: 'choice', y: 445, t: ['검증 배지가', '있나?'], lane: 100 },
+    { id: 'd3',    type: 'choice', y: 555, t: ['남자친구도', '좋아할까?'], lane: 80, red: true,
+      note: ['헤맬 지점 ② 둘의 취향 맞추기', '화면을 서로 돌려 보며 말로 정한다.', '→ 점선 3번(함께 정하기)이 풀 자리'] },
+    { id: 'book',  type: 'screen', y: 665, t: ['예약: 날짜·시간 선택', '인원 2명이 기본값'] },
+    { id: 'd4',    type: 'choice', y: 770, t: ['오늘 남은 시간에', '자리가 있나?'], lane: 60, red: true,
+      note: ['헤맬 지점 ③ 자리가 있는지 너무 늦게 안다', '예약 화면에서야 오늘 마감을 알고', '피드로 돌아가 처음부터 다시 고른다.'] },
+    { id: 'pay',   type: 'screen', y: 880, t: ['결제', '2인 기본 금액'], red: true,
+      note: ['헤맬 지점 ④ 우천 취소·환불이 안 보임', '비 때문에 못 가게 될 때를 몰라', '결제 직전까지 망설이게 된다.'] },
+    { id: 'end',   type: 'pill',   y: 975, t: ['예약 완료', '오늘 일정 확정'] }
+  ];
+  var by = {}; N.forEach(function (n) { by[n.id] = n; });
+
+  function top(n) { return n.y - (n.type === 'choice' ? DH / 2 : (n.type === 'pill' ? 22 : RH / 2)); }
+  function bot(n) { return n.y + (n.type === 'choice' ? DH / 2 : (n.type === 'pill' ? 22 : RH / 2)); }
+
+  // 아래로 이어지는 선
+  for (var i = 0; i < N.length - 1; i++) {
+    var a = N[i], b = N[i + 1];
+    add(el('line', { x1: X, y1: bot(a), x2: X, y2: top(b) - 1, stroke: LINE, 'stroke-width': 2, 'marker-end': 'url(#arg)' }));
+    if (a.type === 'choice') add(el('text', { x: X + 8, y: bot(a) + 16, fill: MUTE, 'font-size': 12 }, '예'));
+  }
+  // 되돌아가는 점선 (아니오 → 체험 피드)
+  var feed = by.feed;
+  N.forEach(function (n) {
+    if (n.type !== 'choice') return;
+    var vx = X - DW / 2;
+    var d = 'M' + vx + ',' + n.y + ' L' + n.lane + ',' + n.y + ' L' + n.lane + ',' + feed.y + ' L' + (X - RW / 2 - 1) + ',' + feed.y;
+    add(el('path', { d: d, fill: 'none', stroke: LINE, 'stroke-width': 2, 'stroke-dasharray': '6 5', 'marker-end': 'url(#arg)' }));
+    add(el('text', { x: vx - 6, y: n.y - 6, 'text-anchor': 'end', fill: MUTE, 'font-size': 12 }, '아니오'));
+  });
+
+  // 노드
+  N.forEach(function (n) {
+    var stroke = n.red ? RED : TEAL, fill = n.red ? REDBG : '#fff', sw = n.red ? 3 : 2;
+    if (n.type === 'choice') {
+      add(el('polygon', { points: X + ',' + (n.y - DH / 2) + ' ' + (X + DW / 2) + ',' + n.y + ' ' + X + ',' + (n.y + DH / 2) + ' ' + (X - DW / 2) + ',' + n.y,
+        fill: fill, stroke: stroke, 'stroke-width': sw }));
+      lines(X, n.y - 3, n.t, { size: 13, bold: true });
+    } else if (n.type === 'pill') {
+      add(el('rect', { x: X - RW / 2, y: n.y - 22, width: RW, height: 44, rx: 22, fill: TEAL }));
+      lines(X, n.y - 3, n.t, { size: 13, fill: '#fff', bold: true });
+    } else {
+      add(el('rect', { x: X - RW / 2, y: n.y - RH / 2, width: RW, height: RH, rx: 10, fill: fill, stroke: stroke, 'stroke-width': sw }));
+      lines(X, n.y - 3, n.t, { size: 13, bold: true });
+    }
+    if (n.red) {
+      var right = X + (n.type === 'choice' ? DW / 2 : RW / 2);
+      var h = 14 + n.note.length * 17 + 8, bx = 420, by0 = n.y - h / 2;
+      add(el('line', { x1: right, y1: n.y, x2: bx, y2: n.y, stroke: RED, 'stroke-width': 2 }));
+      add(el('rect', { x: bx, y: by0, width: 292, height: h, rx: 8, fill: '#fff', stroke: RED, 'stroke-width': 2 }));
+      add(el('circle', { cx: bx, cy: n.y, r: 11, fill: RED }));
+      add(el('text', { x: bx, y: n.y + 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 14, 'font-weight': 700 }, '!'));
+      n.note.forEach(function (s, i) {
+        add(el('text', { x: bx + 18, y: by0 + 20 + i * 17, fill: i === 0 ? RED : INK, 'font-size': i === 0 ? 12.5 : 12, 'font-weight': i === 0 ? 700 : 400 }, s));
+      });
+    }
   });
 })();
 </script>
