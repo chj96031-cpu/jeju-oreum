@@ -55,6 +55,14 @@
   .chip.on { background:var(--teal); color:#fff; }
   .rain { font-size:12.5px; color:var(--mute); margin-top:8px; }
   .chk { font-size:12px; color:#b45309; margin-top:4px; }
+  .src { display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; margin:0 0 12px; background:#eef3f5; color:var(--mute); }
+  .src.ai { background:#ede7fb; color:#5a35b0; }
+  .aibox { border:1px dashed #b7c3c8; border-radius:12px; padding:10px 14px; font-size:13.5px; color:var(--mute); margin:0 0 14px; background:#fafcfc; }
+  .aibox.work { border-color:#8fc3ca; color:#0b5e69; }
+  .aibox.warn { border-color:#e6b46a; color:#8a5a00; background:#fffaf0; }
+  .card .course { font-size:14px; margin:0 0 10px; }
+  .card .course b { color:#5a35b0; }
+  .card.ai .rank { background:#5a35b0; }
 </style>
 </head>
 <body>
@@ -80,6 +88,8 @@
     </div>
     <h1 style="margin-top:28px">이 오름들을 추천합니다</h1>
     <div class="picked" id="picked"></div>
+    <span class="src" id="src">규칙 추천</span>
+    <div class="aibox" id="aibox" role="status" aria-live="polite"></div>
     <div class="cards" id="cards"></div>
     <div class="spacer"></div>
     <button class="ghost" id="reset" type="button">처음부터 다시 고르기</button>
@@ -88,6 +98,8 @@
   </section>
 </main>
 
+<!-- AI 연결 설정(config.js). 파일이 없거나 읽지 못하면 '연결 안 함'으로 동작합니다. -->
+<script src="config.js"></script>
 <script>
 /* 오름 데이터: oreums.json을 그대로 넣은 것입니다. oreums.json을 고치면 이 블록을 다시 채워야 합니다. */
 var DATA = /*DATA_START*/{
@@ -636,29 +648,115 @@ var DATA = /*DATA_START*/{
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
+  /* ---------- AI 추천 연결 (설정은 config.js, 고정 지시는 prompts/system-prompt.md, 구조는 docs/AI연결구조.md) ---------- */
+  function aiConfig() { return window.AI_CONFIG || { mode: 'off' }; }   // config.js가 없으면 '연결 안 함'
+  function aiOn() { var c = aiConfig(); return c.mode === 'proxy' && !!c.endpoint; }
+
+  // AI에게 보낼 요청: 취향 입력 + 오름 데이터(필요한 항목만). 고정 지시는 여기에 넣지 않고 중계 서버가 붙입니다.
+  function buildRequest(a) {
+    return {
+      version: aiConfig().formatVersion || 1,
+      preferences: { who: a.who, walk: a.walk, time: a.time, view: a.view },
+      candidates: DATA.oreums.map(function (o) {
+        return {
+          id: o.id, name: o.name, altName: o.altName || null, region: o.region, minutes: o.minutes,
+          difficulty: o.difficulty, companions: o.companions, moodTags: o.moodTags,
+          rainyDay: o.rainyDay, rainyDayNote: o.rainyDayNote, oneLiner: o.oneLiner,
+          uncertainFields: (o.needsCheck || []).map(function (x) { return x.field; })
+        };
+      })
+    };
+  }
+
+  // AI의 답 검사: 형식이 맞고, 후보 안의 서로 다른 오름 3곳일 때만 통과. 통과하지 못하면 null을 돌려줍니다.
+  function checkAnswer(res) {
+    try {
+      if (!res || typeof res !== 'object' || res.version !== (aiConfig().formatVersion || 1)) return null;
+      var list = res.recommendations;
+      if (!Array.isArray(list) || list.length !== 3) return null;
+      var seen = {}, out = [];
+      for (var k = 0; k < 3; k++) {
+        var it = list[k];
+        if (!it || typeof it.id !== 'number' || seen[it.id]) return null;
+        var o = DATA.oreums.filter(function (x) { return x.id === it.id; })[0];
+        if (!o) return null;
+        if (typeof it.reason !== 'string' || !it.reason.trim() || it.reason.length > 200) return null;
+        if (typeof it.course !== 'string' || !it.course.trim() || it.course.length > 500) return null;
+        seen[it.id] = 1;
+        out.push({ o: o, reason: it.reason.trim(), course: it.course.trim() });
+      }
+      return out;
+    } catch (e) { return null; }
+  }
+
+  function askAI(a) {
+    var cfg = aiConfig(), ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, cfg.timeoutMs || 15000) : null;
+    return fetch(cfg.endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildRequest(a)), signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      var ok = checkAnswer(j);
+      if (!ok) throw new Error('답 형식이 맞지 않음');
+      return ok;
+    }).then(function (ok) { if (timer) clearTimeout(timer); return ok; },
+            function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  // 카드 한 장. kind가 'ai'이면 AI의 이유·코스 설명을, 아니면 규칙 추천의 이유·점수를 보여 줍니다.
+  function makeCard(o, k, d) {
+    var c = el('article', 'card' + (d.kind === 'ai' ? ' ai' : ''));
+    if (d.score != null) c.appendChild(el('span', 'score', '점수 ' + d.score + ' / 12'));
+    c.appendChild(el('span', 'rank', (k + 1) + '순위'));
+    var h = el('h2', null, o.name); if (o.altName) h.appendChild(el('small', null, ' (' + o.altName + ')'));
+    c.appendChild(h);
+    c.appendChild(el('p', 'meta', o.region + ' · 난이도 ' + o.difficulty + ' · 정상까지 약 ' + o.minutes + '분'));
+    c.appendChild(el('p', 'one', o.oneLiner));
+    var w = el('p', 'why'); w.appendChild(el('b', null, '왜 추천했나요? ')); w.appendChild(document.createTextNode(d.reason)); c.appendChild(w);
+    if (d.course) { var cs = el('p', 'course'); cs.appendChild(el('b', null, '코스 설명 ')); cs.appendChild(document.createTextNode(d.course)); c.appendChild(cs); }
+    var chips = el('div', 'chips');
+    o.moodTags.forEach(function (t) { chips.appendChild(el('span', 'chip' + (t === ans.view ? ' on' : ''), t)); });
+    c.appendChild(chips);
+    c.appendChild(el('p', 'rain', '비 오는 날: ' + o.rainyDay + ' — ' + o.rainyDayNote));
+    if (o.needsCheck && o.needsCheck.length) c.appendChild(el('p', 'chk', '일부 정보는 확인이 필요합니다.'));
+    return c;
+  }
+  function setStatus(src, ai, msg, cls) {
+    var s = $('src'); s.textContent = src; s.className = 'src' + (ai ? ' ai' : '');
+    var b = $('aibox'); b.textContent = msg; b.className = 'aibox' + (cls ? ' ' + cls : '');
+  }
+  function showRule() {
+    var box = $('cards'); box.innerHTML = '';
+    recommend(ans, 3).forEach(function (r, k) { box.appendChild(makeCard(r.o, k, { score: r.total, reason: reason(r, ans) })); });
+  }
+  var runId = 0; // 다시 고르는 사이에 늦게 온 AI 답이 화면을 덮어쓰지 않게 합니다.
+
   function showResult() {
     var pk = $('picked'); pk.innerHTML = '';
     QS.forEach(function (Q) { pk.appendChild(el('span', 'pill', ans[Q.key])); });
-    var box = $('cards'); box.innerHTML = '';
-    recommend(ans, 3).forEach(function (r, k) {
-      var o = r.o, c = el('article', 'card');
-      c.appendChild(el('span', 'score', '점수 ' + r.total + ' / 12'));
-      c.appendChild(el('span', 'rank', (k + 1) + '순위'));
-      var h = el('h2', null, o.name); if (o.altName) h.appendChild(el('small', null, ' (' + o.altName + ')'));
-      c.appendChild(h);
-      c.appendChild(el('p', 'meta', o.region + ' · 난이도 ' + o.difficulty + ' · 정상까지 약 ' + o.minutes + '분'));
-      c.appendChild(el('p', 'one', o.oneLiner));
-      var w = el('p', 'why'); w.appendChild(el('b', null, '왜 추천했나요? ')); w.appendChild(document.createTextNode(reason(r, ans))); c.appendChild(w);
-      var chips = el('div', 'chips');
-      o.moodTags.forEach(function (t) { chips.appendChild(el('span', 'chip' + (t === ans.view ? ' on' : ''), t)); });
-      c.appendChild(chips);
-      c.appendChild(el('p', 'rain', '비 오는 날: ' + o.rainyDay + ' — ' + o.rainyDayNote));
-      if (o.needsCheck && o.needsCheck.length) c.appendChild(el('p', 'chk', '일부 정보는 확인이 필요합니다.'));
-      box.appendChild(c);
-    });
+    showRule(); // 규칙 추천은 항상 먼저 계산해 둡니다. AI가 실패해도 이 결과가 그대로 남습니다.
+    var mine = ++runId;
+    if (!aiOn()) {
+      setStatus('규칙 추천', false, 'AI 추천은 아직 연결되어 있지 않습니다. 지금은 규칙 추천을 보여 드립니다.');
+    } else {
+      setStatus('규칙 추천', false, 'AI에게 추천을 요청하고 있습니다. 먼저 규칙 추천을 보여 드립니다.', 'work');
+      askAI(ans).then(function (list) {
+        if (mine !== runId) return;
+        var box = $('cards'); box.innerHTML = '';
+        list.forEach(function (x, k) { box.appendChild(makeCard(x.o, k, { kind: 'ai', reason: x.reason, course: x.course })); });
+        setStatus('AI 추천', true, 'AI가 고른 3곳입니다. 시간·난이도 등은 오름 자료의 값이며, 일부는 확인이 필요합니다.');
+      }, function () {
+        if (mine !== runId) return;
+        setStatus('규칙 추천', false, 'AI 추천을 받지 못해 규칙 추천을 보여 드립니다.', 'warn');
+      });
+    }
     $('ask').hidden = true; $('done').hidden = false;
     window.scrollTo(0, 0);
   }
+  window.__ai = { build: buildRequest, check: checkAnswer }; // 점검용
 
   $('next').onclick = function () {
     if (!ans[QS[i].key]) return;
@@ -668,8 +766,8 @@ var DATA = /*DATA_START*/{
     if (i === 0) { location.href = 'home.html'; return; }
     i--; render();
   };
-  $('redo').onclick = function () { $('done').hidden = true; $('ask').hidden = false; i = QS.length - 1; render(); };
-  $('reset').onclick = function () { ans = {}; i = 0; $('done').hidden = true; $('ask').hidden = false; render(); };
+  $('redo').onclick = function () { runId++; $('done').hidden = true; $('ask').hidden = false; i = QS.length - 1; render(); };
+  $('reset').onclick = function () { runId++; ans = {}; i = 0; $('done').hidden = true; $('ask').hidden = false; render(); };
 
   render();
 })();
