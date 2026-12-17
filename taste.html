@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>취향 입력 — 제주 오름 도우미</title>
+<style>
+  :root { --teal:#0f7c8a; --ink:#2b2f33; --mute:#6b737a; --line:#d5dde1; --bg:#f4f7f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.6; }
+  .app { max-width:440px; min-height:100vh; margin:0 auto; background:#fff; padding:20px 24px 28px; display:flex; flex-direction:column; }
+
+  .top { display:flex; align-items:center; gap:12px; }
+  .back { border:0; background:none; font:inherit; font-size:15px; color:var(--mute); cursor:pointer; padding:6px 4px; }
+  .back:hover { color:var(--ink); }
+  .step { margin-left:auto; font-weight:700; font-size:15px; }
+  .bar { height:6px; background:#e6edf0; border-radius:999px; margin:10px 0 0; overflow:hidden; }
+  .bar i { display:block; height:100%; width:25%; background:var(--teal); border-radius:999px; transition:width .25s; }
+
+  h1 { font-size:24px; line-height:1.4; margin:40px 0 6px; }
+  .hint { color:var(--mute); font-size:14px; margin:0 0 24px; }
+
+  .opts { display:grid; gap:10px; }
+  .opt { text-align:left; font:inherit; font-size:17px; background:#fff; color:var(--ink); border:2px solid var(--line); border-radius:14px; padding:16px 18px; cursor:pointer; transition:border-color .15s, background .15s; }
+  .opt small { display:block; color:var(--mute); font-size:13px; margin-top:1px; }
+  .opt:hover { border-color:#8fc3ca; }
+  .opt[aria-pressed="true"] { border-color:var(--teal); background:#e8f5f6; font-weight:700; }
+  .opt:focus-visible, .back:focus-visible, .next:focus-visible, .ghost:focus-visible { outline:3px solid #7cc4cd; outline-offset:2px; }
+
+  .spacer { flex:1; min-height:24px; }
+  .next { width:100%; font:inherit; font-weight:700; font-size:17px; background:var(--teal); color:#fff; border:0; border-radius:14px; padding:16px; cursor:pointer; }
+  .next:disabled { background:#c5d3d6; cursor:not-allowed; }
+  .next:not(:disabled):hover { background:#0b6571; }
+
+  .sum { margin:24px 0 0; padding:0; list-style:none; border:1px solid var(--line); border-radius:14px; }
+  .sum li { display:flex; justify-content:space-between; gap:12px; padding:13px 16px; border-bottom:1px solid #edf1f3; font-size:15px; }
+  .sum li:last-child { border-bottom:0; }
+  .sum li span:first-child { color:var(--mute); }
+  .sum li b { text-align:right; }
+  .ghost { width:100%; font:inherit; font-size:16px; background:#fff; color:var(--ink); border:2px solid var(--line); border-radius:14px; padding:14px; cursor:pointer; margin-top:10px; text-decoration:none; text-align:center; display:block; }
+  .ghost:hover { border-color:#8fc3ca; }
+  .note { color:var(--mute); font-size:13px; text-align:center; margin-top:14px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="ask">
+    <div class="top">
+      <button class="back" id="back" type="button">← 이전</button>
+      <span class="step" id="step" aria-live="polite">1/4</span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" id="barwrap"><i id="fill"></i></div>
+
+    <h1 id="q"></h1>
+    <p class="hint" id="hint"></p>
+    <div class="opts" id="opts"></div>
+    <div class="spacer"></div>
+    <button class="next" id="next" type="button" disabled>다음</button>
+  </section>
+
+  <section id="done" hidden>
+    <div class="top">
+      <button class="back" id="redo" type="button">← 이전</button>
+      <span class="step">완료</span>
+    </div>
+    <h1>이렇게 골라 주셨습니다</h1>
+    <p class="hint">틀린 곳이 있으면 처음부터 다시 고르실 수 있습니다.</p>
+    <ul class="sum" id="sum"></ul>
+    <div class="spacer"></div>
+    <button class="ghost" id="reset" type="button">처음부터 다시 고르기</button>
+    <a class="ghost" href="home.html">홈으로</a>
+    <p class="note">오름을 골라 드리는 결과 화면은 준비 중입니다.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var QS = [
+    { key: 'who', q: '누구와 가나요?', hint: '한 가지를 골라 주세요.',
+      opts: [['혼자'], ['커플'], ['가족'], ['친구']] },
+    { key: 'walk', q: '얼마나 걸을 수 있나요?', hint: '오르는 시간은 한 방향 기준입니다.',
+      opts: [['가볍게', '20분 안쪽, 쉬운 길'], ['적당히', '40분 안쪽, 보통 길'], ['오래도', '1시간 이상도 괜찮아요']] },
+    { key: 'time', q: '시간은 얼마나 있나요?', hint: '오름에 쓸 수 있는 시간을 골라 주세요.',
+      opts: [['1시간 이내'], ['반나절'], ['하루 종일']] },
+    { key: 'view', q: '어떤 풍경을 보고 싶나요?', hint: '가장 끌리는 풍경 하나를 골라 주세요.',
+      opts: [['일출'], ['노을'], ['억새'], ['숲길'], ['바다 전망']] }
+  ];
+  var LABEL = { who: '동행', walk: '걷기', time: '시간', view: '풍경' };
+  var i = 0, ans = {};
+
+  function $(id) { return document.getElementById(id); }
+
+  function render() {
+    var Q = QS[i], last = i === QS.length - 1;
+    $('step').textContent = (i + 1) + '/' + QS.length;
+    $('fill').style.width = ((i + 1) / QS.length * 100) + '%';
+    $('barwrap').setAttribute('aria-valuenow', i + 1);
+    $('q').textContent = Q.q;
+    $('hint').textContent = Q.hint;
+    var box = $('opts'); box.innerHTML = '';
+    Q.opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt';
+      b.setAttribute('aria-pressed', ans[Q.key] === o[0] ? 'true' : 'false');
+      b.textContent = o[0];
+      if (o[1]) { var s = document.createElement('small'); s.textContent = o[1]; b.appendChild(s); }
+      b.onclick = function () { ans[Q.key] = o[0]; render(); };
+      box.appendChild(b);
+    });
+    var nx = $('next');
+    nx.textContent = last ? '추천 받기' : '다음';
+    nx.disabled = !ans[Q.key];
+  }
+
+  function showDone() {
+    var ul = $('sum'); ul.innerHTML = '';
+    QS.forEach(function (Q) {
+      var li = document.createElement('li');
+      var a = document.createElement('span'); a.textContent = LABEL[Q.key];
+      var b = document.createElement('b'); b.textContent = ans[Q.key];
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    $('ask').hidden = true; $('done').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  $('next').onclick = function () {
+    if (!ans[QS[i].key]) return;
+    if (i === QS.length - 1) showDone(); else { i++; render(); }
+  };
+  $('back').onclick = function () {
+    if (i === 0) { location.href = 'home.html'; return; }
+    i--; render();
+  };
+  $('redo').onclick = function () { $('done').hidden = true; $('ask').hidden = false; i = QS.length - 1; render(); };
+  $('reset').onclick = function () { ans = {}; i = 0; $('done').hidden = true; $('ask').hidden = false; render(); };
+
+  render();
+})();
+</script>
+</body>
+</html>
