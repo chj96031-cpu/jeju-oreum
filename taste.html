@@ -542,8 +542,8 @@ var DATA = /*DATA_START*/{
   var QS = [
     { key: 'who', q: '누구와 가나요?', hint: '한 가지를 골라 주세요.',
       opts: [['혼자'], ['커플'], ['가족'], ['친구']] },
-    { key: 'walk', q: '얼마나 걸을 수 있나요?', hint: '오르는 시간은 한 방향 기준입니다.',
-      opts: [['가볍게', '20분 안쪽, 쉬운 길'], ['적당히', '40분 안쪽, 보통 길'], ['오래도', '1시간 이상도 괜찮아요']] },
+    { key: 'walk', q: '얼마나 걸을 수 있나요?', hint: '고르신 만큼의 난이도까지 추천합니다.',
+      opts: [['가볍게', '쉬운 길 위주'], ['적당히', '보통 난이도까지'], ['오래도', '어려운 길도 괜찮아요']] },
     { key: 'time', q: '시간은 얼마나 있나요?', hint: '오름에 쓸 수 있는 시간을 골라 주세요.',
       opts: [['1시간 이내'], ['반나절'], ['하루 종일']] },
     { key: 'view', q: '어떤 풍경을 보고 싶나요?', hint: '가장 끌리는 풍경 하나를 골라 주세요.',
@@ -559,9 +559,15 @@ var DATA = /*DATA_START*/{
   var WHO_TXT = { '혼자': '혼자 걷기 좋', '커플': '커플이 함께 걷기 좋', '가족': '가족과 함께 가기 좋', '친구': '친구와 함께 가기 좋' };
   var VIEW_TXT = { '일출': '일출을 볼 수 있', '노을': '노을을 볼 수 있', '억새': '억새 풍경을 볼 수 있', '숲길': '숲길을 걸을 수 있', '바다 전망': '바다를 내려다볼 수 있' };
 
+  var PENALTY = -2; // 허용 난이도보다 어려운 오름
+  // 풍경: moodTags에서 앞에 있을수록 그 오름의 대표 풍경 (첫 번째 4점, 그 뒤 3점)
+  function viewScore(o, view) {
+    var k = o.moodTags.indexOf(view);
+    return k < 0 ? 0 : (k === 0 ? W.view : W.view - 1);
+  }
   function walkScore(o, walk) {
     var gap = ALLOW[walk] - LEVEL[o.difficulty];
-    return gap < 0 ? 0 : (gap === 0 ? 3 : (gap === 1 ? 2 : 1));
+    return gap < 0 ? PENALTY : (gap === 0 ? 3 : (gap === 1 ? 2 : 1));
   }
   function timeScore(o, time) {
     var m = o.minutes;
@@ -578,21 +584,25 @@ var DATA = /*DATA_START*/{
 
   function score(o, a) {
     var parts = [], total = 0;
-    var v = o.moodTags.indexOf(a.view) >= 0 ? W.view : 0;
+    var v = viewScore(o, a.view);
     var w = o.companions.indexOf(a.who) >= 0 ? W.who : 0;
     var ws = walkScore(o, a.walk), ts = timeScore(o, a.time);
     if (v) parts.push({ stem: VIEW_TXT[a.view] });
     if (w) parts.push({ stem: WHO_TXT[a.who] });
     if (ws === 3) parts.push({ stem: '난이도가 \'' + o.difficulty + '\'이라 \'' + a.walk + '\' 걷기에 맞' });
     else if (ws > 0) parts.push({ stem: '난이도가 \'' + o.difficulty + '\'이라 \'' + a.walk + '\' 걷는 분께 부담이 적' });
+    /* ws < 0(허용보다 어려움)은 감점만 하고, 이유 문장 끝에 주의 문구로 알립니다. */
     if (ts) parts.push({ stem: timeTxt(o, a.time, ts) });
     total = v + w + ws + ts;
     return { o: o, total: total, view: v, walk: ws, parts: parts, hit: { view: !!v, who: !!w } };
   }
-  function reason(r) {
-    if (!r.parts.length) return '고른 답과 딱 맞는 조건은 적지만 가장 가까워 추천합니다.';
+  function reason(r, a) {
+    var o = r.o;
+    var pre = r.view ? '' : '고른 풍경(' + a.view + ')은 이 오름에 없지만, ';
+    var tail = r.walk < 0 ? ' 다만 난이도가 \'' + o.difficulty + '\'이라 \'' + a.walk + '\' 걷기에는 다소 어려울 수 있습니다.' : '';
+    if (!r.parts.length) return pre + '고른 답과 맞는 조건은 적지만 가장 가까워 추천합니다.' + tail;
     var last = r.parts.length - 1;
-    return r.parts.map(function (p, k) { return p.stem + (k < last ? '고' : (/있$/.test(p.stem) ? '어' : '아')); }).join(', ') + ' 추천합니다.';
+    return pre + r.parts.map(function (p, k) { return p.stem + (k < last ? '고' : (/있$/.test(p.stem) ? '어' : '아')); }).join(', ') + ' 추천합니다.' + tail;
   }
   function recommend(a, n) {
     return DATA.oreums.map(function (o) { return score(o, a); }).sort(function (x, y) {
@@ -600,6 +610,7 @@ var DATA = /*DATA_START*/{
     }).slice(0, n || 3);
   }
   window.__recommend = recommend; // 점검용
+  window.__reason = reason; // 점검용
 
   /* ---------- 화면 ---------- */
   function render() {
@@ -637,7 +648,7 @@ var DATA = /*DATA_START*/{
       c.appendChild(h);
       c.appendChild(el('p', 'meta', o.region + ' · 난이도 ' + o.difficulty + ' · 정상까지 약 ' + o.minutes + '분'));
       c.appendChild(el('p', 'one', o.oneLiner));
-      var w = el('p', 'why'); w.appendChild(el('b', null, '왜 추천했나요? ')); w.appendChild(document.createTextNode(reason(r))); c.appendChild(w);
+      var w = el('p', 'why'); w.appendChild(el('b', null, '왜 추천했나요? ')); w.appendChild(document.createTextNode(reason(r, ans))); c.appendChild(w);
       var chips = el('div', 'chips');
       o.moodTags.forEach(function (t) { chips.appendChild(el('span', 'chip' + (t === ans.view ? ' on' : ''), t)); });
       c.appendChild(chips);
