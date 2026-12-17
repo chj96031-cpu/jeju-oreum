@@ -42,7 +42,9 @@
 
 | 파일 | 역할 | 누가 읽나 | 상태 |
 |---|---|---|---|
-| `config.js` | AI 연결 설정 한 곳. 연결 여부(`mode`), 중계 서버 주소(`endpoint`), 기다리는 시간(`timeoutMs`), 형식 버전(`formatVersion`) | 브라우저(`taste.html`) | 있음, `mode: 'off'` |
+| `config.js` | AI 연결 설정 한 곳. 연결 여부(`mode`), 중계 서버 주소(`endpoint`), 기다리는 시간(`timeoutMs`), 형식 버전(`formatVersion`). **`.gitignore`에 들어 있어 GitHub에 올라가지 않습니다.** | 브라우저(`taste.html`) | 내 컴퓨터에만 있음, `mode: 'off'` |
+| `config.example.js` | `config.js`의 예시. 이 파일을 `config.js`로 복사해 쓰고, GitHub에는 이 파일만 올라갑니다. | 사람 | 있음 |
+| `.gitignore` | `config.js`, `.env`, `*.key` 등 키가 들어갈 수 있는 파일을 GitHub에 올리지 않게 함 | git | 있음 |
 | `prompts/system-prompt.md` | AI에게 매번 똑같이 보낼 고정 지시(역할, 후보 안에서만 고르기, 말투, 답의 형식) | **중계 서버** (브라우저는 읽지 않음) | 있음, 연결된 서버는 없음 |
 | `taste.html` | 취향 입력 화면과 결과 화면. 요청 만들기, 답 검사, 규칙 추천으로 대체하기를 모두 담당 | 사용자 | 있음 |
 | `oreums.json` | 오름 데이터 원본. AI에 보내는 후보 목록의 출처 | 사람이 고침 | 있음 |
@@ -145,7 +147,7 @@ AI 추천을 기다리는 동안 규칙 추천을 먼저 보여 주고, 사용�
 ## 연결하는 방법
 
 1. **중계 서버를 만듭니다.** 서버가 할 일은 세 가지입니다. ① 브라우저의 요청 JSON을 받고, ② `prompts/system-prompt.md`의 `=== 시작 ===`~`=== 끝 ===` 사이를 고정 지시로, 요청 JSON을 사용자 메시지로 AI에 보내고, ③ AI의 답(JSON)을 브라우저에 그대로 돌려줍니다. API 키는 서버 환경에만 둡니다.
-2. `config.js`에서 `mode`를 `'proxy'`로, `endpoint`를 서버 주소로 바꿉니다.
+2. `config.js`(없으면 `config.example.js`를 복사해서 만듭니다)에서 `mode`를 `'proxy'`로, `endpoint`를 서버 주소로 바꿉니다. 서버 쪽 키 파일(`.env` 등)도 `.gitignore`가 막아 주지만, 올리기 전에 `git status`로 한 번 더 확인하세요.
 3. 브라우저에서 다른 주소의 서버를 부르므로 서버에서 허용 설정(CORS)이 필요할 수 있습니다.
 
 ## 확인한 것과 아직 확인하지 못한 것

@@ -1,0 +1,29 @@
+# ── GitHub에 올리지 않을 파일: AI 설정과 키 ──────────────────────────
+# config.js는 내 연결 설정(서버 주소 등)이라 올리지 않습니다. 복사본은 config.example.js를 보세요.
+config.js
+config.local.js
+
+# 키·비밀번호·인증서가 들어갈 수 있는 파일 (나중에 만들 중계 서버 포함)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.secret
+*.secrets
+secrets/
+credentials*.json
+service-account*.json
+
+# ── 올릴 필요 없는 파일 ───────────────────────────────────────────────
+# 도구 설정(개인 권한 설정 포함)
+.claude/settings.local.json
+
+# 오피스 임시 파일(열어 둔 엑셀·워드가 만드는 잠금 파일)
+~$*
+
+# 운영체제 파일
+.DS_Store
+Thumbs.db
+desktop.ini
